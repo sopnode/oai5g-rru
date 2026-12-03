@@ -382,7 +382,7 @@ export RAN_TAG="2026.w48"
 # patches and DPDK of R2Lab), CSI logger and AW2S images, tagged <RAN_TAG>-sha-<commit of duranta-images> (see its
 # publication record of each build)
 DURANTA_REPO="ghcr.io/ifran-project"
-DURANTA_IMAGES_COMMIT="e5b933b61fa1ddc61c43b4107c089d6f70fed961"
+DURANTA_IMAGES_COMMIT="26754401f8b340f76112f29cba1a6a348eda6070"
 export DURANTA_TAG="${RAN_TAG}-sha-${DURANTA_IMAGES_COMMIT}"
 
 # Default GNB REPO/TAG (can be overrided in rru/${rru}.env)
