@@ -81,7 +81,7 @@ PREFIX_DEMO="@DEF_PREFIX_DEMO@" # Directory in which all scripts will be copied 
 TMP="/tmp/tmp.$USER" # directory used to store logs and other temp files
 mkdir -p "$TMP"
 PREFIX_STATS="$TMP/oai5g-stats"
-OAISA_REPO="docker.io/oaisoftwarealliance" # currently unused
+OAISA_REPO="docker.io/oaisoftwarealliance" # official OAI images of the Duranta weekly tags
 #
 ## METRIC PARSER REPO
 export METRIC_PARSER_REPO="ghcr.io/ziyad-mabrouk/oai-gnb-metrics-parser"
@@ -375,17 +375,23 @@ export CN_TAG="v2.2.2"
 
 ################################ oai-gnb chart parameters ########################
 OAI5G_RAN="${OAI5G_CHARTS}/oai-5g-ran"
-R2LAB_REPO="docker.io/r2labuser"
 
-export RAN_TAG="2026.w41" # "2026.w39"
+export RAN_TAG="2026.w48"
+
+# R2Lab images of the same Duranta tag, built by https://github.com/ifran-project/duranta-images: 7.2 gNB/DU (OAI
+# patches and DPDK of R2Lab), CSI logger and AW2S images, tagged <RAN_TAG>-sha-<commit of duranta-images> (see its
+# publication record of each build)
+DURANTA_REPO="ghcr.io/ifran-project"
+DURANTA_IMAGES_COMMIT="e5b933b61fa1ddc61c43b4107c089d6f70fed961"
+export DURANTA_TAG="${RAN_TAG}-sha-${DURANTA_IMAGES_COMMIT}"
 
 # Default GNB REPO/TAG (can be overrided in rru/${rru}.env)
-export GNB_REPO="${R2LAB_REPO}/oai-gnb"
+export GNB_REPO="${OAISA_REPO}/oai-gnb"
 export GNB_TAG="${RAN_TAG}"
 export GNB_PULL_POLICY="IfNotPresent"
 #
-export GNB_FHI72_REPO="${R2LAB_REPO}/oai-gnb-fhi72"
-export GNB_FHI72_TAG="${RAN_TAG}"
+export GNB_FHI72_REPO="${DURANTA_REPO}/oai-gnb-fhi72"
+export GNB_FHI72_TAG="${DURANTA_TAG}"
 export GNB_FHI72_PULL_POLICY="IfNotPresent"
 #
 # Compute RRU_TYPE
@@ -424,12 +430,12 @@ export DU_NAME="oai-du-${RRU}"
 ##########################################
 
 ########## DU specific part ##############
-export DU_REPO="${R2LAB_REPO}/oai-gnb" 
+export DU_REPO="${OAISA_REPO}/oai-gnb" 
 export DU_TAG=${RAN_TAG}
 export DU_PULL_POLICY=${GNB_PULL_POLICY}
 #
-export DU_FHI72_REPO="${R2LAB_REPO}/oai-gnb-fhi72"
-export DU_FHI72_TAG="${DU_TAG}"
+export DU_FHI72_REPO="${DURANTA_REPO}/oai-gnb-fhi72"
+export DU_FHI72_TAG="${DURANTA_TAG}"
 export DU_FHI72_PULL_POLICY="${DU_PULL_POLICY}"
 #
 export MULTUS_DU_F1C="true"
@@ -463,7 +469,7 @@ export QOS_DU="false"
 export NODE_DU="${NODE_GNB}"
 #
 ########## CU specific part ##############
-export CU_REPO="${R2LAB_REPO}/oai-gnb" 
+export CU_REPO="${OAISA_REPO}/oai-gnb" 
 export CU_TAG=${RAN_TAG}
 export CU_PULL_POLICY="${GNB_PULL_POLICY}"
 #
@@ -502,7 +508,7 @@ export NODE_CU="${NODE_GNB}"
 # NODE_CU is defined above and also the same for CUCP/CUUP
 #
 ########## CU-CP specific part ##############
-export CUCP_REPO="${R2LAB_REPO}/oai-gnb" 
+export CUCP_REPO="${OAISA_REPO}/oai-gnb" 
 export CUCP_TAG=${RAN_TAG}
 export CUCP_PULL_POLICY=${GNB_PULL_POLICY}
 #
@@ -540,7 +546,7 @@ export QOS_CUCP="false"
 export NODE_CUCP="${NODE_CU}"
 #
 ########## CU-UP specific part ##############
-export CUUP_REPO="${R2LAB_REPO}/oai-nr-cuup"
+export CUUP_REPO="${OAISA_REPO}/oai-nr-cuup"
 export CUUP_TAG="${RAN_TAG}"
 export CUUP_PULL_POLICY="${GNB_PULL_POLICY}"
 #
@@ -620,7 +626,7 @@ export HOST_FLEXRIC="${IP_FLEXRIC_E2}"
 
 
 ########################### oai-nr-ue rfsim chart parameters #####################
-export NRUE_REPO="${R2LAB_REPO}/oai-nr-ue"
+export NRUE_REPO="${OAISA_REPO}/oai-nr-ue"
 export NRUE_TAG="${RAN_TAG}"
 export MULTUS_NRUE="true"
 case "${GNB_MODE}" in
@@ -986,12 +992,18 @@ configure-gnb() {
 	exit 1
     }
 
-    # Add -csi suffix on GNB/DU repo names when CSI_ENABLED
+    # Add -csi suffix on GNB/DU repo names when CSI_ENABLED. The CSI images are duranta-images builds: the official
+    # oai-gnb becomes duranta-images oai-gnb-csi, with the duranta-images tag
     if [[ "$CSI_ENABLED" == "true" ]]; then
-        for var in GNB_REPO DU_REPO GNB_FHI72_REPO DU_FHI72_REPO; do
-            val="${!var}"
-            if [[ "$val" != *-csi ]]; then
-                printf -v "$var" '%s-csi' "$val"
+        for var in GNB DU GNB_FHI72 DU_FHI72; do
+            repo_var="${var}_REPO"
+            tag_var="${var}_TAG"
+            val="${!repo_var}"
+            if [[ "$val" == "${OAISA_REPO}/oai-gnb" ]]; then
+                printf -v "$repo_var" '%s' "${DURANTA_REPO}/oai-gnb-csi"
+                printf -v "$tag_var" '%s' "${DURANTA_TAG}"
+            elif [[ "$val" != *-csi ]]; then
+                printf -v "$repo_var" '%s-csi' "$val"
             fi
         done
     fi
