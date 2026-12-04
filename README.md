@@ -133,6 +133,8 @@ $ ./demo-oai.py -s inria_sc -l -R jaguar -q1
 
 The oai-gnb pod can be configured with either a USRP B210, a USRP N300, a USRP N320, a AW2S Jaguar, a AW2S Panther or you can choose to use instead the OAI5G RF simulator. 
 
+The RAN images are the official OAI images of the `RAN_TAG` Duranta weekly tag (`docker.io/oaisoftwarealliance`), except the 7.2 gNB/DU, CSI and AW2S images, which are the R2Lab builds of the same tag made by [duranta-images](https://github.com/ifran-project/duranta-images) (tag `<RAN_TAG>-sha-<duranta-images commit>`, see `DURANTA_IMAGES_COMMIT` in **demo-oai.sh**): the 7.2 and CSI images on `ghcr.io/ifran-project`, the AW2S images, which hold a proprietary library, on the R2Lab registry `images.theblueprintfactory.org/r2lab/duranta`, reachable only from the Inria and testbed networks.
+
 Note that the gnb configuration file name is set within the **demo-oai.sh** script and all the gnb configuration files are located in the **oai5g-rru/ran-config/conf/** directory on the R2lab node used used to control OAI5G pods deployment. Also, gNB k8s charts are located in the **oai5g-rru/ran-config/charts/** directory.
 
 The two following options should be used only when the demo-oai.py script has already run at least once, i.e., when R2lab nodes have joined the k8s cluster and OAI5G setup is configured:

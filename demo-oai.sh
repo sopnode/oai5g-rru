@@ -384,6 +384,9 @@ export RAN_TAG="2026.w48"
 DURANTA_REPO="ghcr.io/ifran-project"
 DURANTA_IMAGES_COMMIT="26754401f8b340f76112f29cba1a6a348eda6070"
 export DURANTA_TAG="${RAN_TAG}-sha-${DURANTA_IMAGES_COMMIT}"
+# AW2S images of the same build: they hold the proprietary AW2S library, so they are only in the R2Lab registry, which
+# answers only inside the Inria and private networks (anonymous pulls from the testbed)
+R2LAB_REGISTRY_REPO="images.theblueprintfactory.org/r2lab/duranta"
 
 # Default GNB REPO/TAG (can be overrided in rru/${rru}.env)
 export GNB_REPO="${OAISA_REPO}/oai-gnb"
