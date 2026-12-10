@@ -376,13 +376,13 @@ export CN_TAG="v2.2.2"
 ################################ oai-gnb chart parameters ########################
 OAI5G_RAN="${OAI5G_CHARTS}/oai-5g-ran"
 
-export RAN_TAG="2026.w48"
+export RAN_TAG="2026.w49"
 
-# R2Lab images of the same Duranta tag, built by https://github.com/ifran-project/duranta-images: 7.2 gNB/DU (OAI
+# R2Lab images of the same Duranta tag, built by https://github.com/fit-r2lab/duranta-images: 7.2 gNB/DU (OAI
 # patches and DPDK of R2Lab), CSI logger and AW2S images, tagged <RAN_TAG>-sha-<commit of duranta-images> (see its
 # publication record of each build)
-DURANTA_REPO="ghcr.io/ifran-project"
-DURANTA_IMAGES_COMMIT="26754401f8b340f76112f29cba1a6a348eda6070"
+DURANTA_REPO="ghcr.io/fit-r2lab"
+DURANTA_IMAGES_COMMIT="a9499e62f15995c49037236f20cf42673e3a8d82"
 export DURANTA_TAG="${RAN_TAG}-sha-${DURANTA_IMAGES_COMMIT}"
 # AW2S images of the same build: they hold the proprietary AW2S library, so they are only in the R2Lab registry, which
 # answers only inside the Inria and private networks (anonymous pulls from the testbed)
